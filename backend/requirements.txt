@@ -1,0 +1,2 @@
+# The real list lives in the project root (Vercel needs it there).
+-r ../requirements.txt

@@ -1,0 +1,70 @@
+{
+  "doha": {
+    "labels": [
+      "coast",
+      "sea",
+      "desert",
+      "city"
+    ],
+    "caption_en": "Clear satellite view of Qatar's eastern coastline and the city of Doha along the Arabian Gulf.",
+    "caption_ar": "مشهد فضائي واضح للساحل الشرقي لقطر ومدينة الدوحة المطلة على مياه الخليج العربي.",
+    "captured_at": "2026-11-29T11:22:06+04:00",
+    "model": "gemini-flash-latest"
+  },
+  "muscat": {
+    "labels": [
+      "coast",
+      "sea",
+      "mountains"
+    ],
+    "caption_en": "A beautiful view of rugged mountains meeting the dark blue sea along the coast.",
+    "caption_ar": "منظر جميل للجبال الوعرة وهي تلتقي بالبحر الأزرق الداكن على طول الساحل.",
+    "captured_at": "2026-11-30T10:54:51+04:00",
+    "model": "gemini-flash-lite-latest"
+  },
+  "dubai": {
+    "labels": [
+      "coast",
+      "sea",
+      "desert",
+      "city"
+    ],
+    "caption_en": "The stunning coastline of Dubai and the United Arab Emirates meets the deep blue Persian Gulf.",
+    "caption_ar": "ساحل دبي الجميل ودولة الإمارات يلتقي بالمياه الزرقاء للخليج العربي.",
+    "captured_at": "2026-11-27T22:42:45+04:00",
+    "model": "gemini-flash-latest"
+  },
+  "cairo": {
+    "labels": [
+      "desert",
+      "sea",
+      "river",
+      "mountains"
+    ],
+    "caption_en": "Clear view of the desert landscape, mountains, sea, and river from orbit.",
+    "caption_ar": "رؤية واضحة للمناظر الطبيعية الصحراوية والجبال والبحر والنهر من المدار.",
+    "captured_at": "2026-11-26T12:43:50+04:00",
+    "model": "gemini-flash-lite-latest"
+  },
+  "riyadh": {
+    "labels": [
+      "desert"
+    ],
+    "caption_en": "Golden sand dunes and arid desert terrain stretch across central Saudi Arabia east of Riyadh.",
+    "caption_ar": "كثبان رملية ذهبية وتضاريس صحراوية قاحلة تمتد عبر وسط المملكة العربية السعودية شرق الرياض.",
+    "captured_at": "2026-11-25T11:38:41+04:00",
+    "model": "gemini-flash-latest"
+  },
+  "kuwait": {
+    "labels": [
+      "desert",
+      "coast",
+      "sea",
+      "city"
+    ],
+    "caption_en": "Kuwait's coastline, Kuwait City, and surrounding islands meet the sediment-rich waters of the Persian Gulf.",
+    "caption_ar": "ساحل الكويت ومدينة الكويت والجزر المجاورة تلتقي بمياه الخليج العربي الغنية بالرواسب.",
+    "captured_at": "2026-11-25T11:37:27+04:00",
+    "model": "gemini-flash-latest"
+  }
+}

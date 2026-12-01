@@ -1,0 +1,9 @@
+# Python packages for the backend. Used locally (npm run setup) AND by Vercel, which
+# reads requirements.txt from the project root.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+httpx>=0.27
+skyfield>=1.49
+tzdata>=2024.1   # time zone database; Windows has none built in (needed for Asia/Dubai)
+anthropic>=2.15     # only used when AI_PROVIDER=claude
+python-dotenv>=1.0

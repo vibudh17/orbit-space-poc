@@ -1,0 +1,48 @@
+{
+  "_help": [
+    "Each photo is one entry in 'photos'.",
+    "REAL photo: put the image in this folder and add {\"id\", \"title\", \"file\": \"name.jpg\", \"captured_at\": \"2026-12-01T09:15:00Z\"}.",
+    "  captured_at must be UTC (the Z at the end). The backend works out where the satellite was at that moment.",
+    "SAMPLE photo: {\"id\", \"title\", \"sample_target\": \"Dubai\"}. The backend finds the most recent moment the satellite",
+    "  flew almost over that place, and uses Esri imagery of that spot as a stand-in picture.",
+    "labels / caption_en / caption_ar stay empty for now: step 3 (AI) fills them."
+  ],
+  "photos": [
+    {
+      "id": "dubai",
+      "title": "Dubai coast",
+      "sample_target": "Dubai",
+      "captured_at": "2026-11-27T18:42:45Z"
+    },
+    {
+      "id": "kuwait",
+      "title": "Kuwait Bay",
+      "sample_target": "Kuwait City",
+      "captured_at": "2026-11-25T07:37:27Z"
+    },
+    {
+      "id": "doha",
+      "title": "Qatar peninsula",
+      "sample_target": "Doha",
+      "captured_at": "2026-11-29T07:22:06Z"
+    },
+    {
+      "id": "muscat",
+      "title": "Hajar Mountains",
+      "sample_target": "Muscat",
+      "captured_at": "2026-11-30T06:54:51Z"
+    },
+    {
+      "id": "riyadh",
+      "title": "Najd desert",
+      "sample_target": "Riyadh",
+      "captured_at": "2026-11-25T07:38:41Z"
+    },
+    {
+      "id": "cairo",
+      "title": "Nile Delta",
+      "sample_target": "Cairo",
+      "captured_at": "2026-11-26T08:43:50Z"
+    }
+  ]
+}
