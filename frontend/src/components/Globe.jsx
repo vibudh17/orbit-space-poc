@@ -63,12 +63,14 @@ export default function Globe({ satrec, satName, cities, photos, selectedId, onS
     // Start looking down at the Gulf from 18,000 km.
     viewer.camera.setView({ destination: Cartesian3.fromDegrees(52, 27, 18_000_000) })
 
-    // Clicking a photo marker or footprint on the globe selects that photo.
+    // Clicking a photo marker or footprint selects that photo;
+    // clicking anywhere else on the globe closes the photo card.
+    // (LEFT_CLICK only fires for a click, not when you drag to rotate the globe.)
     const clicks = new ScreenSpaceEventHandler(viewer.scene.canvas)
     clicks.setInputAction((e) => {
       const picked = viewer.scene.pick(e.position)
       const photoId = defined(picked) && picked.id?.properties?.photoId?.getValue()
-      if (photoId) onSelectRef.current?.(photoId)
+      onSelectRef.current?.(photoId || null)
     }, ScreenSpaceEventType.LEFT_CLICK)
 
     viewerRef.current = viewer

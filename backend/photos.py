@@ -20,6 +20,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import httpx
 from skyfield.api import EarthSatellite, wgs84
 
 from ai import cached_result
@@ -49,9 +50,9 @@ def nadir_point(sat: EarthSatellite, when_utc: datetime) -> dict:
     t = ts.from_datetime(when_utc)
     geo = wgs84.geographic_position_of(sat.at(t))  # SGP4 + Earth rotation, done for us
     return {
-        "lat": round(geo.latitude.degrees, 4),
-        "lon": round(geo.longitude.degrees, 4),
-        "alt_km": round(geo.elevation.km, 1),
+        "lat": round(float(geo.latitude.degrees), 4),
+        "lon": round(float(geo.longitude.degrees), 4),
+        "alt_km": round(float(geo.elevation.km), 1),
     }
 
 
@@ -92,6 +93,36 @@ def esri_image_url(fp: dict, size: int = 512) -> str:
             f"?bbox={bbox}&bboxSR=4326&imageSR=3857&size={size},{size}&format=jpg&f=image")
 
 
+MIN_IMAGE_BYTES = 8000  # a real 512px satellite JPEG is 30-120 KB; an all-black one is ~5 KB
+
+
+def _tile_url(lat: float, lon: float, zoom: int = 7) -> str:
+    """URL of the single Esri map tile (256 px) that contains lat/lon (Web Mercator tile maths)."""
+    n = 2 ** zoom
+    x = int((lon + 180) / 360 * n)
+    y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n)
+    return f"https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{zoom}/{y}/{x}"
+
+
+def sample_image_bytes(photo: dict) -> tuple[bytes, str]:
+    """
+    Download the stand-in picture for a SAMPLE photo. Esri's "export" service sometimes
+    returns an empty black image, so we check the size, retry once at another size,
+    and as a last resort use the plain map tile (the same tiles the globe shows).
+    """
+    fp = photo["footprint"]
+    urls = [esri_image_url(fp, 512), esri_image_url(fp, 640), _tile_url(photo["lat"], photo["lon"])]
+    for url in urls:
+        try:
+            r = httpx.get(url, timeout=20)
+        except httpx.HTTPError:
+            continue
+        ctype = r.headers.get("content-type", "").split(";")[0]
+        if r.status_code == 200 and ctype.startswith("image/") and len(r.content) >= MIN_IMAGE_BYTES:
+            return r.content, ctype
+    raise RuntimeError("Could not download a sample image from Esri")
+
+
 def list_photos(tle: dict) -> list[dict]:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     bucket = int(datetime.now(timezone.utc).timestamp() // 600)
@@ -118,7 +149,9 @@ def list_photos(tle: dict) -> list[dict]:
             "id": p["id"],
             "title": p.get("title", p["id"]),
             "sample": is_sample,
-            "image_url": esri_image_url(fp) if is_sample else f"/api/photo-files/{p['file']}",
+            # Samples go through our backend (/api/photo-image/<id>), which checks the image
+            # and lets Vercel's CDN cache it. Real photos are plain files.
+            "image_url": f"/api/photo-image/{p['id']}" if is_sample else f"/api/photo-files/{p['file']}",
             "captured_at": when.astimezone(DUBAI_TZ).isoformat(timespec="seconds"),
             **pos,
             "footprint": fp,

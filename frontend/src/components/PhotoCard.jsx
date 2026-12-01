@@ -13,9 +13,14 @@ export default function PhotoCard({ photo, onClose, aiEnabled, aiLoading, aiErro
   const hasAi = photo.labels?.length || photo.caption_en || photo.caption_ar
 
   return (
-    <div className="photo-card">
-      <button className="close" onClick={onClose} aria-label="Close">×</button>
-      <img src={photo.image_url} alt={photo.title} />
+    <div className="photo-card" role="dialog" aria-label={photo.title}>
+      {/* The close button sits outside the scrolling area, so it is always visible. */}
+      <button className="close" onClick={onClose} aria-label="Close photo" title="Close (Esc)">×</button>
+      <div className="photo-scroll">
+      <img
+        src={photo.image_url} alt={photo.title}
+        onError={(e) => { e.currentTarget.classList.add('img-failed') }}
+      />
       <div className="photo-body">
         <h3>
           {photo.title}
@@ -46,6 +51,7 @@ export default function PhotoCard({ photo, onClose, aiEnabled, aiLoading, aiErro
             <p className="muted">AI is off. Add GEMINI_API_KEY to backend/.env and restart.</p>
           ) : null}
         </div>
+      </div>
       </div>
     </div>
   )

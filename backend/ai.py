@@ -95,9 +95,8 @@ def _image_bytes(photo: dict, photos_dir: Path) -> tuple[str, str]:
         data = path.read_bytes()
         media = "image/png" if path.suffix.lower() == ".png" else "image/jpeg"
     else:
-        resp = httpx.get(photo["image_url"], timeout=20)
-        resp.raise_for_status()
-        data, media = resp.content, resp.headers.get("content-type", "image/jpeg").split(";")[0]
+        from photos import sample_image_bytes  # imported here to avoid a circular import
+        data, media = sample_image_bytes(photo)
     return base64.standard_b64encode(data).decode("ascii"), media
 
 

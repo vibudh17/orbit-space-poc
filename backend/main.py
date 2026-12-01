@@ -5,6 +5,7 @@ Small API for the Orbit POC.
   GET /api/passes   -> next passes over Dubai and Kuwait City (Dubai time)
   GET /api/photos   -> photos with where/when they were taken (step 2)
   /api/photo-files/ -> the image files in backend/photos/
+  GET /api/photo-image/{id} -> the stand-in picture of a sample photo (checked + CDN-cached)
   GET /api/ai/status        -> is the AI switched on (API key present)?
   POST /api/photos/{id}/ai  -> label + caption one photo with AI (step 3)
 
@@ -13,12 +14,12 @@ Docs: http://127.0.0.1:8000/docs  (FastAPI builds this page for you)
 """
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.staticfiles import StaticFiles
 
 from passes import CITIES, next_passes
 from ai import KEY_NAMES, PROVIDER, ai_enabled, ai_model, analyze
-from photos import PHOTOS_DIR, list_photos
+from photos import PHOTOS_DIR, list_photos, sample_image_bytes
 from tle_service import NORAD_ID, get_tle, tle_epoch
 
 app = FastAPI(title="Orbit POC API")
@@ -85,3 +86,17 @@ def photo_ai(photo_id: str):
     except Exception as exc:  # network, bad key, image download failed...
         raise HTTPException(502, f"AI request failed: {exc}")
     return {"labels": r["labels"], "caption_en": r["caption_en"], "caption_ar": r["caption_ar"]}
+
+
+@app.get("/api/photo-image/{photo_id}")
+def photo_image(photo_id: str):
+    photo = next((p for p in list_photos(get_tle()) if p["id"] == photo_id and p["sample"]), None)
+    if photo is None:
+        raise HTTPException(404, "No such sample photo")
+    try:
+        data, media = sample_image_bytes(photo)
+    except RuntimeError as exc:
+        raise HTTPException(502, str(exc))
+    # Browsers keep it 1 day; Vercel's CDN keeps it 7 days, so Esri is asked only once a week.
+    return Response(data, media_type=media,
+                    headers={"Cache-Control": "public, max-age=86400, s-maxage=604800"})

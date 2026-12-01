@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 // Live numbers + next passes. Pure display: all data comes in as props.
 
 const DUBAI = 'Asia/Dubai'
@@ -23,9 +25,15 @@ function Stat({ label, value }) {
 
 export default function SidePanel({ tle, state, passes, now, error }) {
   const stale = tle && tle.age_days > 3
+  // On phones the panel is a bottom sheet: collapsed it shows only the live numbers.
+  // (On desktop the CSS ignores this and always shows everything.)
+  const [expanded, setExpanded] = useState(false)
 
   return (
-    <aside className="panel">
+    <aside className={expanded ? 'panel' : 'panel collapsed'}>
+      <button className="panel-toggle" onClick={() => setExpanded(!expanded)}>
+        {expanded ? 'Hide details ▾' : 'Passes & details ▴'}
+      </button>
       <header>
         <h1>{tle ? tle.name.split(' (')[0] : 'QMR-KWT-2'}</h1>
         <p className="sub">1U CubeSat · NORAD {tle?.norad_id ?? 67291}</p>
@@ -45,7 +53,7 @@ export default function SidePanel({ tle, state, passes, now, error }) {
         {state && <p className="hint">≈ {Math.round(state.speedKms * 3600).toLocaleString()} km/h</p>}
       </section>
 
-      <section>
+      <section className="collapsible">
         <h2>Next passes <span className="muted">(above 10°)</span></h2>
         {!passes && !error && <p className="muted">Calculating…</p>}
         {passes?.cities.map((city) => (
@@ -67,7 +75,7 @@ export default function SidePanel({ tle, state, passes, now, error }) {
       </section>
 
       {tle && (
-        <footer className={stale ? 'tle stale' : 'tle'}>
+        <footer className={stale ? 'tle stale collapsible' : 'tle collapsible'}>
           TLE: {tle.source} · epoch {tle.age_days.toFixed(1)} days old
           {stale && ' · out of date, positions may be off'}
         </footer>

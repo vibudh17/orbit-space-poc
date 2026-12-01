@@ -51,6 +51,13 @@ export default function App() {
       .catch((e) => setAi({ loadingId: null, error: e.message, errorId: id }))
   }, [needsAi, selectedId, aiTry])
 
+  // Esc closes the photo card.
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && setSelectedId(null)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
   // Tick once per second so the side panel numbers update.
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 1000)
@@ -62,7 +69,7 @@ export default function App() {
   const state = satrec ? getSatState(satrec, now) : null
 
   return (
-    <div className="app">
+    <div className={selected ? "app photo-open" : "app"}>
       <Globe
         satrec={satrec} satName={tle ? tle.name.split(' (')[0] : ''} cities={CITIES}
         photos={photos} selectedId={selectedId} onSelectPhoto={setSelectedId}
