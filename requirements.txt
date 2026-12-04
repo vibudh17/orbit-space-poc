@@ -7,3 +7,4 @@ skyfield>=1.49
 tzdata>=2024.1   # time zone database; Windows has none built in (needed for Asia/Dubai)
 anthropic>=2.15     # only used when AI_PROVIDER=claude
 python-dotenv>=1.0
+satnogs-decoders>=1.133   # official SatNOGS frame decoders (QMR-KWT-2 = sputnixusp)

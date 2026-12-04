@@ -6,6 +6,7 @@ Small API for the Orbit POC.
   GET /api/photos   -> photos with where/when they were taken (step 2)
   /api/photo-files/ -> the image files in backend/photos/
   GET /api/photo-image/{id} -> the stand-in picture of a sample photo (checked + CDN-cached)
+  GET /api/health   -> decoded telemetry: battery, solar, temperatures (health panel)
   GET /api/ai/status        -> is the AI switched on (API key present)?
   POST /api/photos/{id}/ai  -> label + caption one photo with AI (step 3)
 
@@ -19,6 +20,7 @@ from fastapi.staticfiles import StaticFiles
 
 from passes import CITIES, next_passes
 from ai import KEY_NAMES, PROVIDER, ai_enabled, ai_model, analyze
+from health import get_health
 from photos import PHOTOS_DIR, list_photos, sample_image_bytes
 from tle_service import NORAD_ID, get_tle, tle_epoch
 
@@ -100,3 +102,12 @@ def photo_image(photo_id: str):
     # Browsers keep it 1 day; Vercel's CDN keeps it 7 days, so Esri is asked only once a week.
     return Response(data, media_type=media,
                     headers={"Cache-Control": "public, max-age=86400, s-maxage=604800"})
+
+
+@app.get("/api/health")
+def health():
+    try:
+        return get_health()
+    except ImportError:
+        # The decoder library isn't installed yet: tell the user how to fix it.
+        raise HTTPException(503, "Telemetry decoder missing. Run: node scripts/py.mjs -m pip install -r requirements.txt")

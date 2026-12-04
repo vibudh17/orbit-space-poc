@@ -3,7 +3,9 @@ import Globe from './components/Globe.jsx'
 import SidePanel from './components/SidePanel.jsx'
 import Gallery from './components/Gallery.jsx'
 import PhotoCard from './components/PhotoCard.jsx'
-import { fetchTle, fetchPasses, fetchPhotos, fetchAiStatus, analyzePhoto } from './api'
+import HealthPanel from './components/HealthPanel.jsx'
+import RadioPanel from './components/RadioPanel.jsx'
+import { fetchTle, fetchPasses, fetchPhotos, fetchAiStatus, analyzePhoto, fetchHealth } from './api'
 import { makeSatrec, getSatState } from './orbit'
 
 const CITIES = [
@@ -21,6 +23,9 @@ export default function App() {
   const [selectedId, setSelectedId] = useState(null)
   const [aiEnabled, setAiEnabled] = useState(false)
   const [ai, setAi] = useState({ loadingId: null, error: null })
+  const [healthOpen, setHealthOpen] = useState(false)
+  const [radioPass, setRadioPass] = useState(null) // { city, pass } shown in the radio plan card
+  const [health, setHealth] = useState({ data: null, error: null })
   const [aiTry, setAiTry] = useState(0) // bumped by the "Try again" button
 
   // Load the TLE once, and the pass list every 10 minutes.
@@ -51,9 +56,22 @@ export default function App() {
       .catch((e) => setAi({ loadingId: null, error: e.message, errorId: id }))
   }, [needsAi, selectedId, aiTry])
 
-  // Esc closes the photo card.
+  // Health panel: load the decoded telemetry the first time it is opened.
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setSelectedId(null)
+    if (!healthOpen || health.data) return
+    fetchHealth()
+      .then((d) => setHealth({ data: d, error: null }))
+      .catch((e) => setHealth({ data: null, error: `Could not load telemetry: ${e.message}` }))
+  }, [healthOpen, health.data])
+
+  // Only one card at a time: opening a photo, the health panel or a radio plan closes the others.
+  const selectPhoto = (id) => { setSelectedId(id); if (id) { setHealthOpen(false); setRadioPass(null) } }
+  const toggleHealth = () => { setHealthOpen((o) => !o); setSelectedId(null); setRadioPass(null) }
+  const selectPass = (sel) => { setRadioPass(sel); setSelectedId(null); setHealthOpen(false) }
+
+  // Esc closes the photo card / health panel.
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') { setSelectedId(null); setHealthOpen(false); setRadioPass(null) } }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -69,13 +87,19 @@ export default function App() {
   const state = satrec ? getSatState(satrec, now) : null
 
   return (
-    <div className={selected ? "app photo-open" : "app"}>
+    <div className={selected || healthOpen || radioPass ? "app photo-open" : "app"}>
       <Globe
         satrec={satrec} satName={tle ? tle.name.split(' (')[0] : ''} cities={CITIES}
-        photos={photos} selectedId={selectedId} onSelectPhoto={setSelectedId}
+        photos={photos} selectedId={selectedId} onSelectPhoto={selectPhoto}
       />
-      <SidePanel tle={tle} state={state} passes={passes} now={now} error={error} />
-      <Gallery photos={photos} selectedId={selectedId} onSelect={setSelectedId} />
+      <SidePanel tle={tle} state={state} passes={passes} now={now} error={error}
+                 onSelectPass={selectPass} selectedPass={radioPass} />
+      <button className={healthOpen ? 'health-btn active' : 'health-btn'} onClick={toggleHealth}>
+        Health
+      </button>
+      <Gallery photos={photos} selectedId={selectedId} onSelect={selectPhoto} />
+      {radioPass && <RadioPanel city={radioPass.city} pass={radioPass.pass} onClose={() => setRadioPass(null)} />}
+      {healthOpen && <HealthPanel data={health.data} error={health.error} onClose={() => setHealthOpen(false)} />}
       <PhotoCard
         photo={selected} onClose={() => setSelectedId(null)}
         aiEnabled={aiEnabled} aiLoading={ai.loadingId === selectedId} aiError={ai.errorId === selectedId ? ai.error : null}

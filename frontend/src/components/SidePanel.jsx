@@ -23,7 +23,7 @@ function Stat({ label, value }) {
   )
 }
 
-export default function SidePanel({ tle, state, passes, now, error }) {
+export default function SidePanel({ tle, state, passes, now, error, onSelectPass, selectedPass }) {
   const stale = tle && tle.age_days > 3
   // On phones the panel is a bottom sheet: collapsed it shows only the live numbers.
   // (On desktop the CSS ignores this and always shows everything.)
@@ -54,7 +54,7 @@ export default function SidePanel({ tle, state, passes, now, error }) {
       </section>
 
       <section className="collapsible">
-        <h2>Next passes <span className="muted">(above 10°)</span></h2>
+        <h2>Next passes <span className="muted">(above 10°) · tap for radio plan</span></h2>
         {!passes && !error && <p className="muted">Calculating…</p>}
         {passes?.cities.map((city) => (
           <div key={city.name} className="city">
@@ -63,10 +63,16 @@ export default function SidePanel({ tle, state, passes, now, error }) {
             <ul>
               {city.passes.map((p) => (
                 <li key={p.rise}>
-                  <span className="when">{timeFmt.format(new Date(p.rise))}</span>
-                  <span className="muted">
-                    – {hm.format(new Date(p.set))} · {p.duration_min} min · max {p.max_elevation_deg}°
-                  </span>
+                  <button
+                    className={selectedPass?.pass.rise === p.rise && selectedPass?.city === city.name ? 'pass active' : 'pass'}
+                    onClick={() => onSelectPass({ city: city.name, pass: p })}
+                    title="Show Doppler-corrected frequencies and antenna pointing"
+                  >
+                    <span className="when">{timeFmt.format(new Date(p.rise))}</span>
+                    <span className="muted">
+                      – {hm.format(new Date(p.set))} · {p.duration_min} min · max {p.max_elevation_deg}°
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>

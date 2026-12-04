@@ -17,6 +17,8 @@ from zoneinfo import ZoneInfo
 
 from skyfield.api import EarthSatellite, load, wgs84
 
+from radio import radio_plan
+
 DUBAI_TZ = ZoneInfo("Asia/Dubai")  # UTC+4, no daylight saving
 
 CITIES = {
@@ -51,7 +53,10 @@ def next_passes(line1: str, line2: str, name: str, lat: float, lon: float,
             current["max_elevation_deg"] = round(alt.degrees, 1)
         elif ev == 2 and "peak" in current:  # pass finished: save it
             current["set"] = t
-            passes.append(_to_json(current))
+            item = _to_json(current)
+            # Ham radio helper: pointing + Doppler-corrected frequencies (see radio.py)
+            item["radio"] = radio_plan(sat, observer, ts, current["rise"], current["peak"], t)
+            passes.append(item)
             current = {}
             if len(passes) == count:
                 break

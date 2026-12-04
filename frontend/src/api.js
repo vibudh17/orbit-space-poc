@@ -18,3 +18,4 @@ export async function analyzePhoto(id) {
   if (!res.ok) throw new Error(body.detail || `HTTP ${res.status}`)
   return body
 }
+export const fetchHealth = () => getJson('/api/health')
